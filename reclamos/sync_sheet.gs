@@ -24,6 +24,14 @@
  * La primera corrida (Activar) sólo toma una foto: guarda los estados y observaciones actuales y,
  * en modo "sólo nuevos", el último ID del sheet y la fecha, para no importar ni publicar lo histórico.
  *
+ * Motivos: la "Categoría" del sheet y el "Motivo" de la ticketera usan el mismo criterio unificado.
+ * Al importar, la Categoría se traduce con la pestaña "Sync motivos"; al publicar, la columna
+ * Categoría del sheet lleva el Motivo del reclamo. Tipo por defecto "Xonet", vía "Incidencia sheet"
+ * (se crean con opciones_sync_sheet.sql).
+ *
+ * Por qué no variables de entorno: este script corre en Google (Apps Script), no en Vercel/Render;
+ * su equivalente son las Propiedades del script, igual que la SUPABASE_SECRET_KEY de los backups.
+ *
  * Acceso a la app: entra como un usuario GESTOR dedicado de la ticketera (ej. "Sincronización
  * Sheet") con las mismas funciones que la app, así el historial muestra quién hizo cada cambio.
  * Mail y contraseña se cargan con el menú Ticketera → Configurar usuario. Nunca en el código.
@@ -37,6 +45,7 @@ const SYNC = {
   HOJA: 'Incidencias',
   HOJA_ESTADO: 'Sync',
   HOJA_CONFIG: 'Sync config',
+  HOJA_MOTIVOS: 'Sync motivos',
   MINUTOS: 10,
   ZONA: 'America/Argentina/Buenos_Aires'
 };
@@ -54,16 +63,79 @@ const COL = {
 const CONFIG_DEFAULT = [
   ['Sistemas que van al sheet', 'BMS, PME', 'Sistemas de la ticketera (separados por coma) cuyos reclamos se publican en el sheet.'],
   ['Sistema por defecto', 'BMS', 'Para filas del sheet cuyo Sistema no existe en la ticketera (ej. Red, Acceso). Vacío = no importar.'],
-  ['Categoría por defecto', '', 'Para filas cuya Categoría no existe en la ticketera. Vacío = no importar.'],
-  ['Tipo por defecto', '', 'Tipo del reclamo al importar desde el sheet (tiene que existir en la ticketera).'],
-  ['Motivo por defecto', '', 'Motivo del ticket al importar desde el sheet.'],
-  ['Vía por defecto', '', 'Vía del reclamo al importar desde el sheet.'],
+  ['Categoría por defecto', '', 'Categoría de la ticketera para los reclamos que vienen del sheet (el sheet no la trae). Obligatoria para importar.'],
+  ['Tipo por defecto', 'Xonet', 'Tipo del reclamo al importar desde el sheet (tiene que existir en la ticketera).'],
+  ['Motivo por defecto', '', 'Si la Categoría del sheet no está en "Sync motivos" ni es un motivo de la ticketera. Vacío = no importar.'],
+  ['Vía por defecto', 'Incidencia sheet', 'Vía del reclamo al importar desde el sheet.'],
   ['Prioridad por defecto', 'Media', 'Alta, Media o Baja.'],
   ['Revisión (filas de la app)', 'APP', 'Lo que se escribe en la columna Revisión de las filas que vienen de la ticketera.'],
   ['Modo inicial', 'nuevos', '"nuevos" = sólo lo creado después de activar; "todo" = también lo histórico. Se usa al Activar.'],
   ['Importar filas con ID mayor a', '', 'Lo completa Activar. Filas con ID menor o igual no se importan.'],
   ['Publicar reclamos desde', '', 'Lo completa Activar (AAAA-MM-DD). Reclamos con alta anterior no se agregan al sheet.'],
   ['ID sheet del proveedor', '', 'ID del sheet de Xonet (lo que está entre /d/ y /edit en la URL). Vacío = no leer respuestas.']
+];
+
+// Pestaña "Sync motivos": Categoría del sheet → Motivo de la ticketera (criterio unificado).
+// Es el valor inicial: después se edita en la pestaña.
+const MOTIVOS_DEFAULT = [
+  ["AA en calefacción", "AA funcionamiento incorrecto"],
+  ["AA en calefacción (consulta)", "AA funcionamiento incorrecto"],
+  ["AA en calefacción / fuera de línea", "AA funcionamiento incorrecto"],
+  ["AA encendido fuera de horario", "AA funcionamiento incorrecto"],
+  ["Modo de funcionamiento en blanco", "AA funcionamiento incorrecto"],
+  ["Sensor / AA en calefacción", "AA funcionamiento incorrecto"],
+  ["AA no enciende", "AA no gobernable"],
+  ["AA no gobernable", "AA no gobernable"],
+  ["AA no responde", "AA no gobernable"],
+  ["AA no verificado", "AA no gobernable"],
+  ["Controlador no gobernable", "AA no gobernable"],
+  ["Equipo no gobernable", "AA no gobernable"],
+  ["AA sin vincular", "AA sin vincular"],
+  ["Acceso / licencia", "Acceso / usuarios"],
+  ["Acceso / usuarios", "Acceso / usuarios"],
+  ["Calendario", "Calendarios / programación"],
+  ["Calendario mal programado", "Calendarios / programación"],
+  ["Calendario no editable", "Calendarios / programación"],
+  ["Calendarios mezclados", "Calendarios / programación"],
+  ["Entrega / calendarios", "Calendarios / programación"],
+  ["Programación pendiente", "Calendarios / programación"],
+  ["Controladores en falla", "Controladores / equipos en falla"],
+  ["Equipos con falla", "Controladores / equipos en falla"],
+  ["Conexión provisoria", "Fuera de línea"],
+  ["Fuera de línea", "Fuera de línea"],
+  ["Fuera de línea (equipo)", "Fuera de línea"],
+  ["Fuera de línea (equipos)", "Fuera de línea"],
+  ["Fuera de línea (intermitente)", "Fuera de línea"],
+  ["Fuera de línea / encendido nocturno", "Fuera de línea"],
+  ["Fuera de línea / iluminación", "Fuera de línea"],
+  ["Fuera de línea / visualización", "Fuera de línea"],
+  ["Fuera de línea parcial", "Fuera de línea"],
+  ["Iluminación", "Iluminación"],
+  ["Iluminación fuera de horario", "Iluminación"],
+  ["Iluminación no apaga", "Iluminación"],
+  ["Tablero no cambia de estado", "Iluminación"],
+  ["Tablero no responde / iluminación no apaga", "Iluminación"],
+  ["Equipos que no corresponden", "Numeración / rótulos"],
+  ["Numeración / nombres", "Numeración / rótulos"],
+  ["Rótulos incorrectos", "Numeración / rótulos"],
+  ["Datos faltantes", "PME / medición"],
+  ["Medidores sin funcionar", "PME / medición"],
+  ["Plataforma caída", "PME / medición"],
+  ["Falla de comunicación", "Red / IP"],
+  ["Fuera de línea (problema de IP)", "Red / IP"],
+  ["Instalación deficiente", "Red / IP"],
+  ["Falta de información", "Seguimiento del proveedor"],
+  ["Reclamos sin respuesta", "Seguimiento del proveedor"],
+  ["Sensor / lectura incorrecta", "Sensores"],
+  ["Sensor mal ubicado", "Sensores"],
+  ["Sensor roto", "Sensores"],
+  ["Configuración incorrecta", "Seteos / configuración"],
+  ["Seteos modificados por terceros", "Seteos / configuración"],
+  ["Acceso / visualización", "Visualización / estado incorrecto"],
+  ["Estado incorrecto", "Visualización / estado incorrecto"],
+  ["Estado incorrecto / seteos", "Visualización / estado incorrecto"],
+  ["Pantalla sin actualizar", "Visualización / estado incorrecto"],
+  ["Visualización", "Visualización / estado incorrecto"]
 ];
 
 // Pestaña "Sync": una fila por ID del sheet.
@@ -151,6 +223,7 @@ function correr_(op) {
     PropertiesService.getScriptProperties().setProperty('SYNC_SHEET_ID', ss.getId());
     const cfg = leerConfig_(ss);
     const ctx = cargarApp_();
+    ctx.mapaMotivos = leerMotivos_(ss);
     const hoja = new HojaIncidencias_(ss.getSheetByName(SYNC.HOJA));
     const est = new EstadoSync_(ss);
     const res = { importadas: 0, publicadas: 0, estados: 0, respuestas: 0, errores: 0, vinculadas: 0 };
@@ -219,16 +292,21 @@ function armarReclamo_(hoja, f, id, ctx, cfg) {
   const sistemaSheet = String(hoja.get(f, 'sistema') || '').trim();
   const sistema = buscar_(ctx.provs, sistemaSheet) || buscar_(ctx.provs, cfg['Sistema por defecto']);
   if (!sistema) return { error: 'Sistema "' + sistemaSheet + '" no existe en la ticketera y no hay "Sistema por defecto".' };
-  const catSheet = String(hoja.get(f, 'categoria') || '').trim();
-  const categoria = buscar_(ctx.cats, catSheet) || buscar_(ctx.cats, cfg['Categoría por defecto']);
-  if (!categoria) return { error: 'Categoría "' + catSheet + '" no existe en la ticketera y no hay "Categoría por defecto".' };
+  const categoria = buscar_(ctx.cats, cfg['Categoría por defecto']);
+  if (!categoria) return { error: 'Completá "Categoría por defecto" en "' + SYNC.HOJA_CONFIG + '" con una categoría de la ticketera.' };
 
-  const faltaDef = ['Tipo por defecto', 'Motivo por defecto', 'Vía por defecto'].filter(function (k) { return !cfg[k]; });
-  if (faltaDef.length) return { error: 'Completá en "' + SYNC.HOJA_CONFIG + '": ' + faltaDef.join(', ') + '.' };
+  // Motivo: la Categoría del sheet, traducida con "Sync motivos".
+  const catSheet = String(hoja.get(f, 'categoria') || '').trim();
+  const motivo = buscar_(ctx.motivos, ctx.mapaMotivos[norm_(catSheet)]) || buscar_(ctx.motivos, catSheet) || buscar_(ctx.motivos, cfg['Motivo por defecto']);
+  if (!motivo) return { error: 'Categoría "' + catSheet + '": no hay motivo equivalente en la ticketera (revisá "' + SYNC.HOJA_MOTIVOS + '" y los motivos de la app).' };
+  const tipo = buscar_(ctx.tipos, cfg['Tipo por defecto']);
+  if (!tipo) return { error: 'El tipo "' + cfg['Tipo por defecto'] + '" no existe en la ticketera.' };
+  const via = buscar_(ctx.vias, cfg['Vía por defecto']);
+  if (!via) return { error: 'La vía "' + cfg['Vía por defecto'] + '" no existe en la ticketera.' };
 
   const extra = [];
   if (sistemaSheet && sistemaSheet !== sistema) extra.push('Sistema en el sheet: ' + sistemaSheet);
-  if (catSheet && catSheet !== categoria) extra.push('Categoría en el sheet: ' + catSheet);
+  if (catSheet && catSheet !== motivo) extra.push('Categoría en el sheet: ' + catSheet);
   if (String(hoja.get(f, 'impacto') || '').trim()) extra.push('Impacto: ' + hoja.get(f, 'impacto'));
   const fecha = hoja.get(f, 'fecha');
 
@@ -239,12 +317,12 @@ function armarReclamo_(hoja, f, id, ctx, cfg) {
     p_categoria: categoria,
     p_descripcion: String(hoja.get(f, 'descripcion')).trim() + (extra.length ? '\n\n' + extra.join(' · ') : ''),
     p_prioridad: cfg['Prioridad por defecto'] || 'Media',
-    p_via: cfg['Vía por defecto'] || '',
+    p_via: via,
     p_solicitante: String(hoja.get(f, 'reportado') || '').trim() || 'Sheet Incidencias BMS',
     p_compromiso: null,
     p_referencia: 'Sheet Incidencias BMS · ID ' + pad_(id) + (fecha instanceof Date ? ' · reportado ' + Utilities.formatDate(fecha, SYNC.ZONA, 'dd/MM/yyyy') : ''),
-    p_tipo: cfg['Tipo por defecto'] || '',
-    p_motivo: cfg['Motivo por defecto'] || ''
+    p_tipo: tipo,
+    p_motivo: motivo
   };
 }
 
@@ -271,7 +349,7 @@ function publicarEnSheet_(hoja, est, ctx, cfg) {
       local: tiendas.map(pad_).join(' / '),
       tienda: tiendas.map(function (n) { return ctx.tiendas[n] ? ctx.tiendas[n].local : 's/d'; }).join(' / '),
       sistema: r.proveedor,
-      categoria: r.categoria,
+      categoria: r.motivo || r.categoria,
       descripcion: r.descripcion,
       reportado: r.solicitante,
       escalo: 'Sí',
@@ -487,6 +565,19 @@ function hojaConfig_(ss) {
   return sh;
 }
 
+function leerMotivos_(ss) {
+  let sh = ss.getSheetByName(SYNC.HOJA_MOTIVOS);
+  if (!sh) {
+    sh = ss.insertSheet(SYNC.HOJA_MOTIVOS);
+    sh.getRange(1, 1, 1, 2).setValues([['Categoría del sheet', 'Motivo de la ticketera']]).setFontWeight('bold');
+    sh.getRange(2, 1, MOTIVOS_DEFAULT.length, 2).setValues(MOTIVOS_DEFAULT);
+    sh.setFrozenRows(1); sh.setColumnWidth(1, 300); sh.setColumnWidth(2, 260);
+  }
+  const out = {};
+  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues().forEach(function (r) { if (r[0] && r[1]) out[norm_(r[0])] = String(r[1]).trim(); });
+  return out;
+}
+
 function leerConfig_(ss) {
   const sh = hojaConfig_(ss);
   const out = {};
@@ -569,10 +660,15 @@ function rpc_(fn, args) {
 function cargarApp_() {
   const ctx = {
     tiendas: {}, porId: {},
-    reclamos: get_('reclamos', 'id,fecha_alta,proveedor,tienda_numero,tiendas_grupo,categoria,descripcion,solicitante,referencia,estado,fecha_cierre,anulado', 'id.asc'),
+    reclamos: get_('reclamos', 'id,fecha_alta,proveedor,tienda_numero,tiendas_grupo,categoria,motivo,descripcion,solicitante,referencia,estado,fecha_cierre,anulado', 'id.asc'),
     provs: get_('reclamos_proveedores', 'nombre', 'orden.asc', 'activo=eq.true').map(function (x) { return x.nombre; }),
-    cats: get_('reclamos_categorias', 'nombre', 'orden.asc', 'activo=eq.true').map(function (x) { return x.nombre; })
+    cats: get_('reclamos_categorias', 'nombre', 'orden.asc', 'activo=eq.true').map(function (x) { return x.nombre; }),
+    tipos: [], motivos: [], vias: []
   };
+  get_('reclamos_opciones', 'lista,valor', 'orden.asc', 'activo=eq.true').forEach(function (o) {
+    const l = { tipo: ctx.tipos, motivo: ctx.motivos, via: ctx.vias }[o.lista];
+    if (l) l.push(o.valor);
+  });
   get_('tiendas', 'numero,local', 'numero.asc').forEach(function (t) { ctx.tiendas[t.numero] = t; });
   ctx.reclamos.forEach(function (r) { ctx.porId[r.id] = r; });
   return ctx;
