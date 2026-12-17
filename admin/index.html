@@ -62,6 +62,7 @@
           <button data-tab="usuarios" class="active">Usuarios</button>
           <button data-tab="tiendas">Tiendas</button>
           <button data-tab="accesos">Accesos</button>
+          <button data-tab="estado">Estado</button>
         </div>
 
         <!-- Tab: Usuarios -->
@@ -166,6 +167,53 @@
             </table>
           </div>
           <div class="tabla-info" id="tabla-accesos-info"></div>
+        </div>
+
+        <!-- Tab: Estado de la app (SQL 035 + chequeos en vivo, ver admin/estado.js) -->
+        <div id="t-estado" hidden>
+          <div class="toolbar">
+            <div id="est-resumen" class="est-resumen"><div class="muted">Midiendo…</div></div>
+            <button class="btn ghost chico" id="est-btn">Actualizar</button>
+          </div>
+          <p class="error" id="est-error" hidden></p>
+
+          <h2 class="est-h">Servicios y APIs</h2>
+          <div class="est-grid-serv" id="est-servicios"></div>
+
+          <div id="est-datos" hidden>
+            <h2 class="est-h">Capacidad</h2>
+            <div class="est-grid-cap" id="est-capacidad"></div>
+
+            <h2 class="est-h">Actividad</h2>
+            <div class="kpis" id="est-kpis"></div>
+
+            <div class="est-grid-2">
+              <div class="card"><h3 class="est-h3">Reclamos creados por día (14 días)</h3><div id="est-g-reclamos"></div></div>
+              <div class="card"><h3 class="est-h3">Eventos de reclamos por día (14 días)</h3><div id="est-g-eventos"></div></div>
+              <div class="card"><h3 class="est-h3">Registros de Portería por día (14 días)</h3><div id="est-g-porteria"></div></div>
+              <div class="card"><h3 class="est-h3">Reclamos activos por estado</h3><div id="est-g-estados"></div></div>
+            </div>
+
+            <div class="est-grid-2">
+              <div class="card">
+                <h3 class="est-h3">Última actividad por módulo</h3>
+                <table class="est-tabla"><tbody id="est-modulos"></tbody></table>
+              </div>
+              <div class="card">
+                <h3 class="est-h3">Top 5 creadores de reclamos</h3>
+                <table class="est-tabla"><tbody id="est-top"></tbody></table>
+              </div>
+            </div>
+
+            <h2 class="est-h">Filas por tabla</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Tabla</th><th style="text-align:right">Filas</th><th style="text-align:right">Tamaño</th><th style="width:30%">Peso relativo</th></tr></thead>
+                <tbody id="est-tablas"></tbody>
+              </table>
+            </div>
+            <div class="tabla-info" id="est-tablas-info"></div>
+          </div>
         </div>
 
         <footer class="firma">Desarrollado por Alexis Plescia</footer>
@@ -302,5 +350,6 @@
   <script src="/frio-alimentario/config.js"></script>
   <script src="/shared/acceso.js"></script>
   <script src="/admin/app.js"></script>
+  <script src="/admin/estado.js"></script>
 </body>
 </html>

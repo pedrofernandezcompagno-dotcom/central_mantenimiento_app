@@ -668,6 +668,7 @@
       $('t-usuarios').hidden = tab !== 'usuarios';
       $('t-tiendas').hidden  = tab !== 'tiendas';
       $('t-accesos').hidden  = tab !== 'accesos';
+      $('t-estado').hidden   = tab !== 'estado';
     });
   });
 
