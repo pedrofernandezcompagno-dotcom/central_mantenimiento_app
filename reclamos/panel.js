@@ -1,4 +1,4 @@
-// Reclamos EE — vistas "Dashboard" y "Desarrollo" (tareas del proyecto).
+// Reclamos EE — vista "Dashboard". ("Desarrollo" pasó al panel Admin, SQL 036.)
 // Usa el estado y las utilidades de app.js (S, $, esc, vigentes_, vencido, dias, ejecutar, toast…).
 
 // ---------------------------------------------------------------
@@ -26,11 +26,12 @@ var TAB = 'tickets';
 // ---------------------------------------------------------------
 // Pestañas
 // ---------------------------------------------------------------
+var TABS = ['tickets', 'dashboard'];
 function cambiarTab(nombre) {
-  if (nombre === 'dev' && !esGestor()) nombre = 'tickets';
+  if (TABS.indexOf(nombre) === -1) nombre = 'tickets'; // p. ej. "dev" guardado de antes
   TAB = nombre;
   try { localStorage.setItem('reclamos_tab', nombre); } catch (e) { }
-  ['tickets', 'dashboard', 'dev'].forEach(function (t) {
+  TABS.forEach(function (t) {
     $('t-' + t).hidden = t !== nombre;
     var b = document.querySelector('#tabs [data-tab="' + t + '"]');
     if (b) { b.classList.toggle('on', t === nombre); b.setAttribute('aria-selected', t === nombre ? 'true' : 'false'); }
@@ -40,9 +41,7 @@ function cambiarTab(nombre) {
 
 function renderPanel() {
   if (!S.usuario) return;
-  $('tab-dev').hidden = !esGestor();
   if (TAB === 'dashboard') renderDashboard();
-  if (TAB === 'dev') renderTareas();
 }
 
 // ---------------------------------------------------------------
@@ -228,79 +227,6 @@ function barras_(lista, meses, series, ancho) {
 }
 
 // ---------------------------------------------------------------
-// Desarrollo: tareas pendientes del proyecto
-// ---------------------------------------------------------------
-var AREAS = ['Reclamos', 'Frío', 'Portería', 'Seguridad', 'Backup', 'General'];
-var ESTADOS_TAREA = ['Pendiente', 'En curso', 'Hecho'];
-var PESO_TAREA = { Alta: 1, Media: 2, Baja: 3 };
-S.tareas = null;
-
-async function cargarTareas() {
-  var r = await supabase.from('dev_tareas').select('*').neq('estado', 'Descartada').order('creado_at', { ascending: true });
-  if (r.error) throw r.error;
-  S.tareas = r.data || [];
-}
-
-async function renderTareas() {
-  var cont = $('t-dev');
-  // El refresco al volver a la pestaña no pisa una tarea a medio cargar.
-  if (S.refrescando && $('dev-form') && !$('dev-form').hidden) return;
-  if (S.tareas === null) {
-    cont.innerHTML = '<p class="empty"><span class="cm-loader" role="status" aria-label="Cargando tareas"></span></p>';
-    try { await cargarTareas(); } catch (e) {
-      cont.innerHTML = '<p class="empty">No se pudieron cargar las tareas (' + esc(mensajeError(e)) + '). ¿Ya se corrió el SQL 018?</p>';
-      return;
-    }
-  }
-  var filtroArea = (leerLocal('dev_area') || '');
-  var lista = S.tareas.filter(function (t) { return !filtroArea || t.area === filtroArea; });
-  var cuenta = function (e) { return lista.filter(function (t) { return t.estado === e; }).length; };
-  cont.innerHTML =
-    '<div class="dev-cab"><div><h2>Tareas del proyecto</h2>' +
-      '<span class="desc-in">' + cuenta('Pendiente') + ' pendientes · ' + cuenta('En curso') + ' en curso · ' + cuenta('Hecho') + ' hechas</span></div>' +
-      '<div class="dev-acc"><select id="dev-area" aria-label="Filtrar por área">' + opciones(AREAS, filtroArea, 'Todas las áreas') + '</select>' +
-      '<button class="btn chico" id="dev-nueva">+ Nueva tarea</button></div></div>' +
-    '<div class="card dev-form" id="dev-form" hidden>' +
-      '<input id="dev-titulo" placeholder="Qué hay que hacer">' +
-      '<textarea id="dev-detalle" rows="2" placeholder="Detalle, pasos o contexto (opcional)"></textarea>' +
-      '<div class="two"><select id="dev-f-area">' + opciones(AREAS, filtroArea || 'General') + '</select>' +
-      '<select id="dev-f-pri">' + opciones(['Alta', 'Media', 'Baja'], 'Media') + '</select></div>' +
-      '<div class="acciones"><button class="btn ghost chico" id="dev-cancelar">Cancelar</button><button class="btn chico" id="dev-guardar">Agregar tarea</button></div></div>' +
-    '<div class="dev-tablero">' + ESTADOS_TAREA.map(function (e) {
-      var col = lista.filter(function (t) { return t.estado === e; }).sort(function (a, b) {
-        if (e === 'Hecho') return new Date(b.completado_at) - new Date(a.completado_at);
-        return (PESO_TAREA[a.prioridad] - PESO_TAREA[b.prioridad]) || (new Date(a.creado_at) - new Date(b.creado_at));
-      });
-      return '<section class="dev-col"><h3>' + e + ' <span class="desc-in">' + col.length + '</span></h3>' +
-        (col.map(tarjetaTarea_).join('') || '<p class="empty dev-vacio">Nada por acá.</p>') + '</section>';
-    }).join('') + '</div>';
-  Andes.mejorar(cont);
-}
-
-function tarjetaTarea_(t) {
-  var botones = t.estado === 'Pendiente'
-    ? '<button class="ev-btn" data-tarea="' + t.id + '" data-a="En curso">Empezar</button><button class="ev-btn ok-txt" data-tarea="' + t.id + '" data-a="Hecho">Hecha</button><button class="ev-btn peligro" data-tarea="' + t.id + '" data-a="Descartada">Descartar</button>'
-    : t.estado === 'En curso'
-      ? '<button class="ev-btn ok-txt" data-tarea="' + t.id + '" data-a="Hecho">Hecha</button><button class="ev-btn" data-tarea="' + t.id + '" data-a="Pendiente">Volver a pendiente</button>'
-      : '<button class="ev-btn" data-tarea="' + t.id + '" data-a="Pendiente">Reabrir</button>';
-  return '<article class="dev-tarea pri-' + esc(t.prioridad) + (t.estado === 'Hecho' ? ' hecha' : '') + '">' +
-    '<div class="dev-tags"><span class="chip ' + (CLASE_PRIORIDAD[t.prioridad] || 'a0') + '">' + esc(t.prioridad) + '</span><span class="sector">' + esc(t.area) + '</span></div>' +
-    '<h4>' + esc(t.titulo) + '</h4>' + (t.detalle ? '<p>' + esc(t.detalle) + '</p>' : '') +
-    '<div class="desc-in">' + (t.estado === 'Hecho' && t.completado_at
-      ? 'Hecha el ' + fmtD(t.completado_at) + ' por ' + esc(nombreUsuario(t.completado_por))
-      : 'Cargada el ' + fmtD(t.creado_at) + ' por ' + esc(nombreUsuario(t.creado_por))) + '</div>' +
-    '<div class="dev-btns">' + botones + '</div></article>';
-}
-
-async function accionTarea(fn, args, ok) {
-  try {
-    await ejecutar(fn, args, ok);
-    await cargarTareas();
-    renderTareas();
-  } catch (e) { toast('No se pudo guardar: ' + mensajeError(e), true); }
-}
-
-// ---------------------------------------------------------------
 // Eventos
 // ---------------------------------------------------------------
 document.addEventListener('DOMContentLoaded', function () {
@@ -317,24 +243,6 @@ document.addEventListener('DOMContentLoaded', function () {
     Andes.refrescar();
     cambiarTab('tickets');
     render();
-  });
-  $('t-dev').addEventListener('input', function (e) {
-    if (e.target.id === 'dev-area') { guardarLocal('dev_area', e.target.value); renderTareas(); }
-  });
-  $('t-dev').addEventListener('click', function (e) {
-    var b = e.target.closest('button');
-    if (!b) return;
-    if (b.id === 'dev-nueva') { $('dev-form').hidden = false; $('dev-titulo').focus(); return; }
-    if (b.id === 'dev-cancelar') { $('dev-form').hidden = true; return; }
-    if (b.id === 'dev-guardar') {
-      var tit = $('dev-titulo').value.trim();
-      if (!tit) { toast('Escribí qué hay que hacer.', true); $('dev-titulo').focus(); return; }
-      return accionTarea('crear_tarea', { p_titulo: tit, p_detalle: $('dev-detalle').value, p_area: $('dev-f-area').value, p_prioridad: $('dev-f-pri').value }, 'Tarea agregada');
-    }
-    if (b.dataset.tarea) {
-      var msgs = { 'En curso': 'Tarea en curso', Hecho: 'Tarea hecha ✓', Pendiente: 'Tarea pendiente', Descartada: 'Tarea descartada' };
-      return accionTarea('actualizar_tarea', { p_id: Number(b.dataset.tarea), p_estado: b.dataset.a }, msgs[b.dataset.a]);
-    }
   });
   // Al cambiar el ancho de la ventana se redibuja (el gráfico se dibuja al ancho real).
   var _rz;
