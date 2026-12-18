@@ -117,8 +117,8 @@ input,textarea{font-family:inherit;}
 .dash-nota{font-size:12px;color:var(--text-2);line-height:1.5;margin-top:4px;}
 .status-dot{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;color:#fff;font-size:10px;font-weight:800;margin-right:6px;flex-shrink:0;vertical-align:-3px;}
 .meter{height:6px;border-radius:3px;background:#cde2fb;overflow:hidden;margin:4px 0 2px;}
-.meter>div{height:100%;background:#2a78d6;border-radius:3px;}
-.meter-grande{height:10px;border-radius:5px;position:relative;overflow:visible;background:#e1e0d9;}
+.meter>div{height:100%;background:#3483FA;border-radius:3px;}
+.meter-grande{height:10px;border-radius:5px;position:relative;overflow:visible;background:#E3EAF3;}
 .meter-grande>div{border-radius:5px;}
 .meter-marca{position:absolute;top:-4px;width:2px;height:18px;background:var(--text);}
 .meter-escala{position:relative;height:14px;font-size:10.5px;color:var(--text-3);}
@@ -142,7 +142,7 @@ input,textarea{font-family:inherit;}
 .leyenda-linea{display:flex;flex-wrap:wrap;gap:14px;margin:-4px 0 10px;}
 .leyenda-inline{display:inline-flex;align-items:center;font-size:12px;color:var(--text-2);}
 .chart-svg{width:100%;height:auto;display:block;}
-.chart-svg .grid{stroke:#e1e0d9;stroke-width:1;}
+.chart-svg .grid{stroke:#E3EAF3;stroke-width:1;}
 .chart-svg .tick{font-size:11px;fill:#898781;font-variant-numeric:tabular-nums;}
 .chart-svg .bar-label{font-size:12px;fill:var(--text);}
 .chart-svg .bar-valor{font-size:12px;font-weight:700;fill:var(--text);paint-order:stroke;stroke:#fff;stroke-width:4px;}
@@ -181,8 +181,8 @@ input,textarea{font-family:inherit;}
 
 /* ============ Filtros cruzados ============ */
 .dash-tile.clicable,.leyenda-fila.clicable{cursor:pointer;transition:border-color .12s,background .12s;}
-.dash-tile.clicable:hover{border-color:#2a78d6;}
-.dash-tile.activa{border-color:#2a78d6;box-shadow:0 0 0 2px #2a78d6 inset;}
+.dash-tile.clicable:hover{border-color:#3483FA;}
+.dash-tile.activa{border-color:#3483FA;box-shadow:0 0 0 2px #3483FA inset;}
 .leyenda-fila.clicable{border-radius:6px;padding:2px 4px;margin:0 -4px;}
 .leyenda-fila.clicable:hover{background:var(--bg);}
 .leyenda-fila.activa{background:#E5EFFA;}
@@ -193,7 +193,7 @@ input,textarea{font-family:inherit;}
 .dash-pista{font-family:var(--font-body);font-weight:400;font-size:11px;color:var(--text-3);margin-left:6px;}
 .sel-chip{display:inline-flex;align-items:center;gap:8px;background:#E5EFFA;color:#1E3FAE;border-radius:20px;padding:7px 8px 7px 14px;font-size:13px;}
 .sel-chip button{border:none;background:#1E3FAE;color:#fff;width:22px;height:22px;border-radius:50%;font-size:14px;line-height:1;cursor:pointer;}
-.dash-tile.clicable:focus-visible,.leyenda-fila.clicable:focus-visible{outline:2px solid #2a78d6;outline-offset:2px;}
+.dash-tile.clicable:focus-visible,.leyenda-fila.clicable:focus-visible{outline:2px solid #3483FA;outline-offset:2px;}
 .firma{text-align:center;font-size:12px;color:var(--text-3);padding:8px 0 4px;}
 
 /* compresores por central (debajo de Centrales MT / BT) */
@@ -203,3 +203,113 @@ input,textarea{font-family:inherit;}
 .stepper-row.sub .stepper-label{font-weight:500;font-size:13px;}
 .stepper-row.sub .stepper-btn{width:30px;height:30px;}
 .resumen-fila.sub span:first-child{padding-left:12px;}
+
+/* ════════════ Estética de Tickets (reclamos/style.css) ════════════
+   Misma paleta, encabezado claro, controles y tarjetas de Tickets.
+   Sólo cambia el aspecto: las reglas de celular de arriba quedan igual. */
+:root{
+  --bg:#F3F6FA; --surface:#FFFFFF; --surface-2:#EAF0F7; --border:#D5DFEB;
+  --text:#0E1E33; --text-2:#5A6B82; --text-3:#8695A8;
+  --navy:#004E9E; --blue:#3483FA; --blue-dark:#2968C8; --foco:rgba(52,131,250,.28);
+  --cf-green:#004E9E; --cf-green-dark:#004E9E; --cf-green-tint:#EAF0F7;
+  --red:#C0262D; --red-tint:#FCE1E2; --amber:#B26B00; --amber-tint:#FFF0D6;
+  --green-ok:#1E8E5A; --green-ok-tint:#DDF3E8;
+  --font-display:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+body{font-size:14px;line-height:1.5;}
+:root{
+  color-scheme:light;
+  --chip-azul-bg:#E5EFFA; --chip-azul-fg:#1E3FAE;
+  --meter-bg:#E3EAF3; --meter-suave:#cde2fb; --tick:#898781;
+  --cerrada-bg:#ECEBE7; --cerrada-fg:#52514e;
+  --tooltip-bg:#0E1E33; --tooltip-fg:#FFFFFF;
+}
+/* Tema oscuro (por defecto; se cambia con el botón de círculo y queda guardado) */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#191918; --surface:#222120; --surface-2:#2B2A28; --border:#3A3836;
+  --text:#ECE9E4; --text-2:#9C978F; --text-3:#7A766F;
+  --navy:#7FACFF; --blue:#4F9CFF; --blue-dark:#7AB4FF; --foco:rgba(78,155,255,.35);
+  --cf-green:#7FACFF; --cf-green-dark:#7FACFF; --cf-green-tint:#2B2A28;
+  --red:#FF6B70; --red-tint:#331619; --amber:#F2B44C; --amber-tint:#332710;
+  --green-ok:#4CC98C; --green-ok-tint:#16291E;
+  --chip-azul-bg:#1C2A40; --chip-azul-fg:#9DC2FF;
+  --meter-bg:#3A3836; --meter-suave:#2B3A52; --tick:#9C978F;
+  --cerrada-bg:#2B2A28; --cerrada-fg:#9C978F;
+  --tooltip-bg:#ECE9E4; --tooltip-fg:#191918;
+}
+:root[data-theme="dark"] .btn-primary{color:#0E1E33;}
+:root[data-theme="dark"] .segmented-opt.active{box-shadow:none;}
+.meter{background:var(--meter-suave);}
+.meter>div{background:var(--blue);}
+.meter-grande{background:var(--meter-bg);}
+.chart-svg .grid{stroke:var(--meter-bg);}
+.chart-svg .tick{fill:var(--tick);}
+.chart-svg .bar-valor,.chart-svg .ref-label{stroke:var(--surface);}
+.chip-kg,.leyenda-fila.activa,.sel-chip{background:var(--chip-azul-bg);color:var(--chip-azul-fg);}
+.sel-chip button{background:var(--chip-azul-fg);color:var(--surface);}
+.badge-cerrada{background:var(--cerrada-bg);color:var(--cerrada-fg);}
+.dash-tile.clicable:focus-visible,.leyenda-fila.clicable:focus-visible{outline-color:var(--blue);}
+/* Botón de tema: el mismo círculo que en Tickets (toma el color opuesto al fondo) */
+.theme-toggle{width:32px;height:32px;flex:none;border-radius:50%;border:1px solid var(--border);background:var(--text);padding:0;cursor:pointer;transition:background-color .25s ease,transform .15s ease;}
+.theme-toggle:hover{transform:scale(1.07);}
+.theme-toggle:active{transform:scale(.92);}
+.header-acciones{display:flex;align-items:center;gap:10px;}
+
+/* Encabezado: claro, con línea inferior (como "header.top" de Tickets) */
+.header{background:var(--surface);color:var(--text);border-bottom:1px solid var(--border);}
+.header h1{color:var(--text) !important;letter-spacing:-.01em;}
+.eyebrow{color:var(--navy);font-weight:600;letter-spacing:.08em;}
+.header [style*="rgba(255,255,255"]{color:var(--text-2) !important;}
+.icon-btn{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:8px;}
+.icon-btn:hover{border-color:var(--blue);color:var(--blue);}
+.avatar{background:var(--surface-2);color:var(--navy);}
+.dot{background:var(--border);}
+.dot.active{background:var(--blue);}
+.btn-header{background:transparent;color:var(--blue);border:1px solid var(--border);border-radius:6px;font-weight:600;min-height:40px;}
+.btn-header:hover{background:var(--surface-2);}
+
+/* Tarjetas, botones y campos (Andes) */
+.card{border-color:var(--border);border-radius:12px;}
+.btn-primary{border-radius:8px;font-weight:600;transition:background .12s;}
+.btn-primary:hover:not(:disabled){background:var(--blue-dark);}
+.btn-secondary{border:1px solid var(--border);border-radius:8px;font-weight:600;color:var(--blue);}
+.btn-secondary:hover{background:var(--surface-2);}
+.param-input,.input-search{border:1px solid var(--border);border-radius:6px;min-height:40px;transition:border-color .12s,box-shadow .12s;}
+.param-input:hover{border-color:var(--text-2);}
+.param-input:focus,.input-search:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--foco);}
+.segmented{border-radius:6px;}
+.segmented-opt.active{color:var(--blue);}
+.section-title{font-weight:600;font-size:11px;letter-spacing:.08em;color:var(--navy);}
+.chip{border-radius:999px;font-weight:600;background:var(--surface-2);color:var(--navy);}
+.badge{font-weight:600;}
+
+/* Dashboard: KPIs como los de Tickets */
+.dash-filtros label{font-size:12px;font-weight:600;color:var(--text-2);letter-spacing:.04em;}
+.dash-label{font-size:12px;font-weight:500;color:var(--text-2);}
+.dash-tile-valor{font-size:24px;font-variant-numeric:tabular-nums;letter-spacing:-.02em;}
+.dash-hero-valor{letter-spacing:-.03em;font-variant-numeric:tabular-nums;}
+.dash-chart-titulo{font-weight:700;font-size:15px;}
+.dash-tile.clicable:hover,.dash-tile.activa{border-color:var(--blue);}
+.dash-tile.activa{box-shadow:0 0 0 2px var(--blue) inset;}
+.dash-tabla th{font-weight:600;letter-spacing:.06em;}
+.dash-tabla tbody tr:hover{background:var(--surface-2);}
+.dash-tooltip{background:var(--tooltip-bg);color:var(--tooltip-fg);}
+
+/* Pantalla grande: aprovecha el ancho (igual que Tickets, hasta 1680 px).
+   En celular y tablet siguen mandando las reglas de max-width de más arriba. */
+.frame.wide{max-width:1680px;}
+@media (min-width:901px){
+  .frame.wide .header{padding:22px 28px 18px;}
+  .frame.wide .header h1{font-size:26px !important;}
+  .frame.wide .content{padding:24px 28px 48px;}
+  .frame.wide .dash{gap:20px;}
+}
+@media (min-width:1280px){
+  .dash-kpis{grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);}
+  .dash-tiles{grid-template-columns:repeat(4,minmax(0,1fr));}
+  .dash-hero-valor{font-size:60px;}
+  .dash-tile-valor{font-size:26px;}
+  .donut{width:170px;height:170px;}
+}

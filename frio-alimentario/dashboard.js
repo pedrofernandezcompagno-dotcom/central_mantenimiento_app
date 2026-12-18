@@ -5,7 +5,7 @@
 // Potencial de calentamiento (GWP, IPCC AR4: el que usan F-Gas y el reporte GreenChill).
 var GWP = { R22: 1810, R404: 3922, R410A: 2088, R134a: 1430, R290: 3, R448A: 1387, R449A: 1397, R507: 3985, CO2: 1 };
 // Color fijo por refrigerante (la paleta categórica validada; el color sigue al refrigerante, no al ranking).
-var COLOR_REF = { R22: '#2a78d6', R404: '#eb6834', R290: '#1baf7a', R410A: '#eda100', R134a: '#e87ba4' };
+var COLOR_REF = { R22: '#3483FA', R404: '#eb6834', R290: '#1baf7a', R410A: '#eda100', R134a: '#e87ba4' };
 var COLOR_OTRO = '#898781';
 var STATUS = { good: '#0ca30c', warning: '#fab219', serious: '#ec835a', critical: '#d03b3b', muted: '#c3c2b7' };
 var OBJETIVO_FUGA = 0.20;     // objetivo de tasa de fuga de Carrefour
@@ -374,7 +374,7 @@ function donut_(titulo, segs, unidad, enteros) {
       ' transform="rotate(-90 80 80)" data-tip="' + tip + '"' + (s.sel ? ' data-sel="' + esc_(s.sel) + '" class="seg' + (DASH.filtros.sel === s.sel ? ' activo' : '') + '"' : '') + '></circle>';
     off += len;
   });
-  if (!total) arcs = '<circle r="' + R + '" cx="80" cy="80" fill="none" stroke="#e1e0d9" stroke-width="' + W + '"></circle>';
+  if (!total) arcs = '<circle r="' + R + '" cx="80" cy="80" fill="none" style="stroke:var(--meter-bg)" stroke-width="' + W + '"></circle>';
   var leyenda = segs.map(function (s) {
     var activa = s.sel && DASH.filtros.sel === s.sel;
     return '<div class="leyenda-fila' + (s.sel ? ' clicable' : '') + (activa ? ' activa' : '') + '"' + (s.sel ? ' data-sel="' + esc_(s.sel) + '" role="button" tabindex="0"' : '') + '>' +
@@ -391,7 +391,7 @@ function donut_(titulo, segs, unidad, enteros) {
 }
 
 // Colores de la comparación anual: año anterior en celeste claro, año en curso en azul.
-var COLOR_PREV = '#9ec5f4', COLOR_ACT = '#2a78d6';
+var COLOR_PREV = '#A9CBFD', COLOR_ACT = '#3483FA';
 
 function leyendaAnios_(c) {
   return '<div class="leyenda-linea"><span class="leyenda-inline"><span class="swatch" style="background:' + COLOR_PREV + ';margin-right:6px;"></span>' + c.anioPrev + ' (total)</span>' +
@@ -432,7 +432,7 @@ function barrasKg_(titulo, grupos) {
   grupos.forEach(function (g, i) {
     var y = 4 + i * ROW, w = Math.max(g.cap / max * BW, 1);
     s += '<text x="' + (LW - 8) + '" y="' + (y + 12) + '" text-anchor="end" class="bar-label">' + esc_(g.label) + '</text>' +
-      '<path d="' + barraH_(LW, y + 2, w, 16) + '" fill="#2a78d6" data-tip="' + esc_(g.label) + ': ' + num_(g.cap) + ' kg (' + g.n + ' tiendas)"/>' +
+      '<path d="' + barraH_(LW, y + 2, w, 16) + '" fill="#3483FA" data-tip="' + esc_(g.label) + ': ' + num_(g.cap) + ' kg (' + g.n + ' tiendas)"/>' +
       '<text x="' + (LW + w + 6) + '" y="' + (y + 14) + '" class="bar-valor">' + num_(g.cap) + ' kg</text>';
   });
   return '<div class="card dash-chart"><div class="dash-chart-titulo">' + titulo + '</div>' + s + '</svg></div>';
@@ -450,7 +450,7 @@ function barrasEquipo_(porEquipo, total) {
     var refs = Object.keys(g.refs).join(' / ');
     var detalle = num_(g.cant) + ' equipos · ' + refs;
     s += '<text x="' + (LW - 10) + '" y="' + (y + 14) + '" text-anchor="end" class="bar-label">' + esc_(g.label) + '</text>' +
-      '<path d="' + barraH_(LW, y + 3, w, 16) + '" fill="#2a78d6" data-tip="' + esc_(g.label) + ': ' + num_(g.kg) + ' kg (' + pct_(g.kg / total) + ') · ' + detalle + '"/>' +
+      '<path d="' + barraH_(LW, y + 3, w, 16) + '" fill="#3483FA" data-tip="' + esc_(g.label) + ': ' + num_(g.kg) + ' kg (' + pct_(g.kg / total) + ') · ' + detalle + '"/>' +
       '<text x="' + (LW + w + 8) + '" y="' + (y + 15) + '" class="bar-valor">' + fmtKgDash_(g.kg) + '</text>' +
       '<text x="' + (LW + w + 8 + 12 + fmtKgDash_(g.kg).length * 7) + '" y="' + (y + 15) + '" class="tick">' + detalle + '</text>';
   });
@@ -541,7 +541,7 @@ function dispersionVsPrev_(filas, c) {
   pts.forEach(function (f) {
     var nv = nivelVsPrev_(f.cAct, f.cPrev);
     var tip = f.t.numero + ' · ' + esc_(f.t.local) + ' — ' + c.anioPrev + ': ' + num_(f.cPrev) + ' kg · ' + c.anioAct + ': ' + num_(f.cAct) + ' kg (' + variacion_(f.vsPrev) + ') · ' + nv.label;
-    s += '<circle cx="' + x(f.cPrev) + '" cy="' + y(f.cAct) + '" r="4.5" fill="' + nv.color + '" stroke="#fff" stroke-width="2"/>' +
+    s += '<circle cx="' + x(f.cPrev) + '" cy="' + y(f.cAct) + '" r="4.5" fill="' + nv.color + '" style="stroke:var(--surface)" stroke-width="2"/>' +
       '<circle cx="' + x(f.cPrev) + '" cy="' + y(f.cAct) + '" r="9" fill="transparent" data-tip="' + tip + '"/>';
   });
   s += '<text x="' + ((L + W) / 2) + '" y="' + (H - 4) + '" text-anchor="middle" class="axis-titulo">Consumo total ' + c.anioPrev + ' (kg)</text>' +

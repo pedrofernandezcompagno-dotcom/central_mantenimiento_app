@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="es" class="cm-claro">
+<html lang="es" data-theme="dark">
 <head>
   <meta charset="utf-8">
+  <script src="/frio-alimentario/tema.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Frío Alimentario — Central Mantenimiento App</title>
   <link rel="stylesheet" href="/frio-alimentario/style.css">
@@ -43,7 +44,10 @@
             <div class="eyebrow">Mantenimiento &middot; Fr&iacute;o Alimentario</div>
             <h1 id="home-saludo" style="color:#fff;font-size:21px;margin-top:5px;">Hola</h1>
           </div>
-          <div class="avatar" id="home-avatar">--</div>
+          <div class="header-acciones">
+            <button type="button" class="theme-toggle" data-tema-toggle title="Cambiar tema"></button>
+            <div class="avatar" id="home-avatar">--</div>
+          </div>
         </div>
       </div>
       <div class="content">
@@ -268,7 +272,10 @@
               <h1 style="color:#fff;font-size:19px;margin-top:3px;">Capacidad instalada de Frío Alimentario vs consumo real</h1>
             </div>
           </div>
-          <button class="btn-header" id="btn-exportar-dashboard">Exportar CSV</button>
+          <div class="header-acciones">
+            <button type="button" class="theme-toggle" data-tema-toggle title="Cambiar tema"></button>
+            <button class="btn-header" id="btn-exportar-dashboard">Exportar CSV</button>
+          </div>
         </div>
       </div>
       <div class="content dash">
