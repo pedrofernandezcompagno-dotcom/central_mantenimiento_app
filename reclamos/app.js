@@ -537,7 +537,7 @@ function detalleEnEdicion_() {
 function htmlDetalleAcordeon_(r, t, g, abierto, puedeTraspasar) {
   var header = '<div class="det-header">' +
       '<div class="det-header-main"><span class="id">' + esc(r.id) + '</span><h3>' + esc(r.categoria) + '</h3>' +
-      '<p class="det-problema">' + esc(r.descripcion) + '</p></div>' +
+      '<div class="det-problema"><span class="det-problema-tit">Descripción</span><p>' + esc(r.descripcion) + '</p></div></div>' +
       '<div class="det-badges">' +
         '<span class="badge">' + esc(r.estado) + '</span>' +
         '<span class="chip ' + (CLASE_PRIORIDAD[r.prioridad] || 'a0') + '">' + esc(r.prioridad) + '</span>' +
@@ -668,7 +668,7 @@ async function renderDetalle() {
   }
   cont.innerHTML = nav +
     '<span class="id">' + esc(r.id) + '</span><h3>' + esc(r.categoria) + '</h3>' +
-    '<p style="margin:0;color:var(--muted);font-size:13px">' + esc(r.descripcion) + '</p>' +
+    '<div class="det-problema"><span class="det-problema-tit">Descripción</span><p>' + esc(r.descripcion) + '</p></div>' +
     '<dl class="kv">' +
       '<dt>Sistema</dt><dd>' + esc(r.proveedor) + '</dd>' +
       '<dt>Tipo</dt><dd>' + esc(r.tipo || '—') + '</dd>' +

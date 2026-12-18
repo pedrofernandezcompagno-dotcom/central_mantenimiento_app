@@ -227,7 +227,9 @@ input:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 
 .det-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px 20px;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid var(--line)}
 .det-header-main{min-width:0;display:grid;gap:4px}
 .det-header-main h3{margin:0;font-size:18px}
-.det-problema{margin:0;color:var(--muted);font-size:13px;max-width:60ch}
+.det-problema{margin:6px 0 0;padding:8px 12px;border-left:3px solid var(--blue);background:var(--surface-2);border-radius:0 6px 6px 0;max-width:70ch}
+.det-problema-tit{display:block;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.det-problema p{margin:0;color:var(--fg);font-size:14px;line-height:1.45;white-space:pre-line}
 .det-badges{display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:420px}
 .badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--surface-2);color:var(--fg);white-space:nowrap}
 .badge-anulado{background:var(--bad-bg);color:var(--bad)}
