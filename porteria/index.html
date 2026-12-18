@@ -11,7 +11,6 @@
 </head>
 <body>
 <div id="root"></div>
-<script>fetch("https://crf-central-mantenimiento-api.onrender.com/api/health",{method:"HEAD"}).catch(function(){});</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="/frio-alimentario/config.js"></script>
 <script>
@@ -39,19 +38,53 @@
     borrar(); location.href='/';
   }
   window.porteriaSesion={leer:leer,borrar:borrar,actualizar:actualizar,salir:salir};
+
+  // Portería ya no usa el backend de Render: los pedidos a "/api/..." se resuelven con funciones
+  // de Supabase (SQL 038) y se devuelven con la misma forma que daba la API, así el resto de la
+  // app no cambia. Si no hay red, el pedido falla igual que antes y la app guarda en la cola local.
+  function respuesta(estado,cuerpo){
+    return new Response(JSON.stringify(cuerpo),{status:estado,headers:{'Content-Type':'application/json'}});
+  }
+  async function rpc(nombre,args){
+    var c=cliente();
+    if(!c) throw new TypeError('Sin conexión con la base');
+    var r=await c.rpc(nombre,args||{});
+    if(r.error){
+      var cod=r.error.code||'';
+      if(!cod&&/fetch|network|Failed/i.test(r.error.message||'')) throw new TypeError(r.error.message);
+      var estado=cod==='28000'||cod==='PGRST301'||/JWT/i.test(r.error.message||'')?401:cod==='42501'?403:cod==='22023'||cod==='23505'?400:500;
+      var e=new Error(r.error.message||'Error de la base'); e.estado=estado; throw e;
+    }
+    return r.data;
+  }
+  async function resolver(url,metodo,cuerpo){
+    var u=new URL(url,location.href), p=u.pathname.replace(/\/+$/,'');
+    if(p==='/api/usuarios/me'&&metodo==='GET'){ return {ok:true,usuario:await rpc('porteria_yo')}; }
+    if(p==='/api/registros'&&metodo==='GET'){
+      var q=u.searchParams, datos=await rpc('porteria_registros',{p_tipo_op:q.get('tipoOp'),p_perfil:q.get('perfil'),p_modulo:q.get('modulo'),p_desde:q.get('desde'),p_hasta:q.get('hasta')});
+      return {ok:true,data:datos,total:datos.length};
+    }
+    if((p==='/api/registros'||p==='/api/registros/lote')&&metodo==='POST'){ return await rpc('porteria_guardar',{p_registros:cuerpo}); }
+    if(p==='/api/config'&&metodo==='GET'){ return {ok:true,data:await rpc('porteria_config')}; }
+    if(p==='/api/config'&&metodo==='POST'){ return await rpc('porteria_guardar_config',{p_cfg:cuerpo}); }
+    if(p==='/api/registros/purge'){ var e1=new Error('Borrar todos los registros está deshabilitado.'); e1.estado=410; throw e1; }
+    if(p.indexOf('/api/usuarios')===0){ var e2=new Error('Los usuarios de Portería se gestionan en Admin → Accesos.'); e2.estado=410; throw e2; }
+    var e3=new Error('Operación no disponible'); e3.estado=404; throw e3;
+  }
   window.fetch=function(entrada,opciones){
     var url=typeof entrada==='string'?entrada:(entrada&&entrada.url)||'';
     if(url.indexOf('/api/')===-1) return orig(entrada,opciones);
-    opciones=Object.assign({},opciones);
-    var h=new Headers(opciones.headers||{}), t=leer();
-    if(t&&!h.has('Authorization')) h.set('Authorization','Bearer '+t);
-    opciones.headers=h;
-    return orig(entrada,opciones).then(function(res){
-      if(url.indexOf('/api/usuarios/login')!==-1){
-        return res.clone().json().then(function(d){ if(d&&d.ok&&d.token) guardar(d.token); return res; }).catch(function(){return res;});
-      }
-      if(res.status===401){ borrar(); window.dispatchEvent(new Event('porteria:sesion-vencida')); }
-      return res;
+    opciones=opciones||{};
+    var metodo=String(opciones.method||'GET').toUpperCase(), cuerpo=null;
+    try{ cuerpo=opciones.body?JSON.parse(opciones.body):null; }catch(e){}
+    if(navigator.onLine===false) return Promise.reject(new TypeError('Sin conexión'));
+    return actualizar().then(function(t){
+      if(!t){ var e=new Error('Sesión requerida'); e.estado=401; throw e; }
+      return resolver(url,metodo,cuerpo);
+    }).then(function(d){ return respuesta(200,d); }, function(err){
+      if(err instanceof TypeError) throw err;            // sin red: la app lo trata como "sin conexión"
+      if(err.estado===401){ borrar(); window.dispatchEvent(new Event('porteria:sesion-vencida')); }
+      return respuesta(err.estado||500,{ok:false,error:err.message});
     });
   };
 })();
