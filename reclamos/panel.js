@@ -26,7 +26,7 @@ var TAB = 'tickets';
 // ---------------------------------------------------------------
 // Pestañas
 // ---------------------------------------------------------------
-var TABS = ['tickets', 'dashboard'];
+var TABS = ['tickets', 'dashboard', 'bms'];
 function cambiarTab(nombre) {
   if (TABS.indexOf(nombre) === -1) nombre = 'tickets'; // p. ej. "dev" guardado de antes
   TAB = nombre;
@@ -42,6 +42,7 @@ function cambiarTab(nombre) {
 function renderPanel() {
   if (!S.usuario) return;
   if (TAB === 'dashboard') renderDashboard();
+  if (TAB === 'bms' && window.renderBms) renderBms();
 }
 
 // ---------------------------------------------------------------

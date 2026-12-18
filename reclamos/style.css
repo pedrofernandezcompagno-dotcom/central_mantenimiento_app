@@ -444,3 +444,10 @@ input:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 
 .db-base{stroke:var(--muted);stroke-width:1}
 .db-eje{font-size:11px;fill:var(--muted)}
 .db-tabla td.n,.db-tabla th.n{text-align:right;font-variant-numeric:tabular-nums}
+
+/* Seguimiento BMS (bms.js) */
+.bms-fila[data-bms-tienda]{cursor:pointer}
+.bms-fila[data-bms-tienda]:hover td,.bms-fila[data-bms-tienda]:focus-visible td{background:var(--surface-2)}
+.bms-tabla .venc{display:inline;margin-left:4px}
+#bms-q{min-width:220px}
+.db-barra label{white-space:nowrap}

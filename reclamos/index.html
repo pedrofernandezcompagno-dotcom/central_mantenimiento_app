@@ -58,6 +58,7 @@
     <nav class="tabs" id="tabs" role="tablist" aria-label="Vistas">
       <button role="tab" data-tab="tickets" class="on" aria-selected="true">Tickets</button>
       <button role="tab" data-tab="dashboard" aria-selected="false">Dashboard</button>
+      <button role="tab" data-tab="bms" aria-selected="false">Seguimiento BMS</button>
     </nav>
     <div id="t-tickets">
     <div class="kpis" id="kpis"></div>
@@ -91,8 +92,8 @@
       <div class="lista-info" id="lista-info"></div>
       <div class="lista-barra-der">
         <div class="vista-modo" role="group" aria-label="Vista de la lista">
-          <button type="button" data-vista="panel" class="on" title="El detalle se ve al costado">Panel lateral</button>
-          <button type="button" data-vista="acordeon" title="El detalle se despliega debajo de cada fila">Acordeón</button>
+          <button type="button" data-vista="acordeon" class="on" title="El detalle se despliega debajo de cada fila">Acordeón</button>
+          <button type="button" data-vista="panel" title="El detalle se ve al costado">Panel lateral</button>
         </div>
         <label class="lista-orden">Ordenar por
           <select id="f-orden" aria-label="Ordenar por">
@@ -116,6 +117,7 @@
     </div>
     </div>
     <div id="t-dashboard" hidden></div>
+    <div id="t-bms" hidden></div>
     <footer class="firma">Desarrollado por Alexis Plescia</footer>
   </section>
 
@@ -178,5 +180,6 @@
 <script src="/reclamos/controles.js"></script>
 <script src="/reclamos/app.js"></script>
 <script src="/reclamos/panel.js"></script>
+<script src="/reclamos/bms.js"></script>
 </body>
 </html>

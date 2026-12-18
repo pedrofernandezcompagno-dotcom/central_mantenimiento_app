@@ -25,7 +25,7 @@ var AREA_ESTILO = {
   MANTENIMIENTO: 'background:var(--ok-bg);color:var(--ok)'
 };
 
-var S = { usuario: null, tiendas: {}, provs: [], cats: [], opciones: { tipo: [], motivo: [], via: [], area: [] }, reclamos: [], eventos: {}, sel: null, vista: 'panel' };
+var S = { usuario: null, tiendas: {}, provs: [], cats: [], opciones: { tipo: [], motivo: [], via: [], area: [] }, reclamos: [], eventos: {}, sel: null, vista: 'acordeon' };
 
 // ---------------------------------------------------------------
 // Utilidades
@@ -387,10 +387,9 @@ function abrirDesdeUrl() {
 
 // Vista "panel lateral" (de siempre) o "acordeón" (lista a todo el ancho,
 // el detalle se despliega debajo de la fila elegida). El usuario la elige con
-// el botón de la barra de la lista; queda guardada para la próxima visita.
+// el botón de la barra de la lista. Al entrar siempre arranca en acordeón.
 function aplicarVista(v) {
   S.vista = v;
-  guardarLocal('reclamos_vista', v);
   document.querySelectorAll('.vista-modo button').forEach(function (b) { b.classList.toggle('on', b.dataset.vista === v); });
   $('console').classList.toggle('acordeon', v === 'acordeon');
   render();
@@ -1213,7 +1212,7 @@ document.addEventListener('DOMContentLoaded', function () {
   document.querySelectorAll('.vista-modo button').forEach(function (b) {
     b.onclick = function () { aplicarVista(b.dataset.vista); };
   });
-  aplicarVista(leerLocal('reclamos_vista') === 'acordeon' ? 'acordeon' : 'panel');
+  aplicarVista('acordeon');
 
   Andes.mejorar(document);
   // El estado de sesión (login / consola) lo maneja el listener de Supabase Auth
